@@ -33,78 +33,149 @@ for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){let n=rand(x,y),type=n<.12?'
 map[12][11]={type:'base',owner:'atreides',spice:0,water:1,outpost:true,enemy:false};
 function sprite(w,h,draw){let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d');g.imageSmoothingEnabled=false;draw(g);return c}
 const sprites={};
+function poly(g,pts,fill){
+ g.fillStyle=fill;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
+ for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);
+ g.closePath();g.fill();
+}
+function line(g,pts,color,width=1){
+ g.strokeStyle=color;g.lineWidth=width;g.lineCap='square';g.lineJoin='miter';
+ g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
+ for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.stroke();
+}
 function infantrySprite(house,step){
  return sprite(40,48,g=>{
- const red=house==='harkonnen',cloth=red?'#713126':'#465b58',light=red?'#b65b3d':'#899487',dark=red?'#351e1b':'#243333',skin=red?'#9c795c':'#b59a72';
- // cast shadow and articulated boots
- g.fillStyle='#241c16';g.fillRect(5,42,30,3);
- g.fillStyle='#171d1c';g.fillRect(10+(step?2:0),34,7,9);g.fillRect(23-(step?2:0),34,7,9);
- g.fillStyle=red?'#9b7657':'#a9a18a';g.fillRect(8+(step?2:0),40,10,4);g.fillRect(22-(step?2:0),40,10,4);
- // backpack, hoses and torso
- g.fillStyle=dark;g.fillRect(7,18,7,18);g.fillRect(27,18,7,17);
- g.fillStyle=cloth;g.fillRect(11,18,19,19);g.fillRect(8,21,5,13);g.fillRect(28,21,5,13);
- g.fillStyle=light;g.fillRect(13,20,5,12);g.fillRect(21,20,5,9);g.fillRect(15,34,11,3);
- g.fillStyle='#c3a879';g.fillRect(13,17,17,3);g.fillRect(17,29,8,2);
- // hooded head and face visor
- g.fillStyle=dark;g.fillRect(11,5,19,14);g.fillRect(14,2,13,5);
- g.fillStyle=skin;g.fillRect(15,9,12,7);g.fillStyle='#17201f';g.fillRect(15,11,12,3);
- g.fillStyle=red?'#d1a16b':'#d8c49a';g.fillRect(18,6,6,2);
- // shoulder armour and rifle
- g.fillStyle=red?'#9a4b35':'#9da38d';g.fillRect(7,19,7,6);g.fillRect(27,19,7,6);
- g.fillStyle='#252720';g.fillRect(29,23,9,3);g.fillRect(35,20,2,8);g.fillStyle='#a18a62';g.fillRect(28,22,4,5);
- // insignia
- g.fillStyle=red?'#d4a16c':'#d5c18d';g.fillRect(18,21,4,4);
+  const red=house==='harkonnen';
+  const ink='#211b18',shadow='#30251d',cloth=red?'#67352d':'#45564d',
+   mid=red?'#98503b':'#718071',hi=red?'#c17b51':'#a6a68a',
+   pale=red?'#d0a06b':'#d5c69e',skin='#b69a75';
+  // Ground shadow, boots and the deliberately asymmetric walking stance.
+  poly(g,[[5,42],[11,39],[29,39],[36,42],[32,45],[10,45]],'#211a16');
+  poly(g,step?[[9,34],[17,34],[17,42],[14,45],[8,43]]:[[11,34],[18,34],[18,42],[15,44],[9,43]],ink);
+  poly(g,step?[[22,34],[29,33],[33,40],[31,44],[24,43]]:[[22,34],[29,34],[30,41],[27,44],[21,42]],ink);
+  poly(g,[[8,40],[16,39],[16,42],[12,44],[7,43]],red?'#a47b5b':'#c0ad83');
+  poly(g,[[24,40],[31,39],[34,42],[30,44],[24,43]],red?'#a47b5b':'#c0ad83');
+  // Pack, bedroll and tubing form a recognisable profile behind the trooper.
+  poly(g,[[7,17],[12,15],[15,18],[15,34],[11,38],[7,34]],ink);
+  poly(g,[[8,19],[12,18],[13,31],[10,34],[8,31]],red?'#49302a':'#35413a');
+  poly(g,[[9,15],[15,13],[17,17],[13,21],[9,19]],mid);
+  line(g,[[12,19],[15,23],[13,30]],pale,1);
+  // Torso: tapered cloth tunic, flared hem and separate armour plates.
+  poly(g,[[13,17],[25,16],[30,20],[29,33],[25,38],[15,37],[11,31],[12,21]],ink);
+  poly(g,[[14,19],[24,18],[28,21],[27,32],[24,35],[16,34],[13,30],[13,22]],cloth);
+  poly(g,[[15,20],[20,19],[18,31],[15,32],[13,28]],mid);
+  poly(g,[[21,19],[25,20],[26,29],[23,31],[21,27]],hi);
+  poly(g,[[15,33],[25,33],[28,36],[25,38],[15,37],[12,34]],red?'#4b2924':'#35433b');
+  // Shoulder guards, forearms and gloves are individually faceted.
+  poly(g,[[10,19],[14,17],[17,20],[15,25],[11,25],[8,22]],red?'#a85a40':'#a6a58d');
+  poly(g,[[25,18],[29,19],[32,22],[29,26],[25,24],[23,21]],red?'#7d4033':'#7e8a78');
+  poly(g,[[9,24],[13,23],[15,30],[12,33],[9,30]],cloth);
+  poly(g,[[27,24],[31,24],[33,29],[30,32],[27,29]],mid);
+  // Hood and respirator: a distinct dark faceplate beneath the brow.
+  poly(g,[[12,7],[15,3],[23,2],[29,6],[30,14],[27,19],[15,18],[11,14]],ink);
+  poly(g,[[14,7],[17,4],[23,4],[27,7],[28,13],[25,17],[16,16],[13,13]],red?'#824735':'#788477');
+  poly(g,[[16,9],[25,8],[27,12],[25,15],[16,15],[14,12]],skin);
+  poly(g,[[15,11],[26,10],[27,13],[24,15],[16,14]],'#222a27');
+  line(g,[[16,10],[24,9]],pale,1);
+  poly(g,[[12,8],[15,4],[22,2],[27,4],[29,7],[24,6],[17,7],[14,11]],red?'#a65b42':'#a7aa92');
+  // Rifle, barrel and sling, offset to the right rather than a rectangular bar.
+  line(g,[[25,23],[32,21],[38,18]],ink,3);
+  line(g,[[27,23],[34,20],[38,18]],'#a89a79',1);
+  poly(g,[[28,22],[31,21],[33,24],[30,26]],ink);
+  line(g,[[18,22],[23,27],[27,28]],pale,1);
+  // Tiny high-contrast insignia and equipment glints.
+  poly(g,[[19,21],[22,20],[23,23],[20,24]],pale);
+  line(g,[[9,28],[11,30],[12,28]],hi,1);
+  line(g,[[24,31],[26,29]],red?'#d39a68':'#d6c69a',1);
  });
 }
 sprites.infantryFrames=[infantrySprite('atreides',0),infantrySprite('atreides',1)];
 sprites.harkonnenFrames=[infantrySprite('harkonnen',0),infantrySprite('harkonnen',1)];
 sprites.infantry=sprites.infantryFrames[0];sprites.harkonnen=sprites.harkonnenFrames[0];
-sprites.tankFrames=[0,1].map(step=>sprite(58,42,g=>{
- g.fillStyle='#211b15';g.fillRect(4,32,50,8);g.fillStyle='#514b3b';g.fillRect(7,30,44,8);
- for(let x=10+(step?3:0);x<49;x+=9){g.fillStyle='#b09a6c';g.fillRect(x,33,4,3);}
- g.fillStyle='#343b36';g.fillRect(10,17,39,17);g.fillStyle='#71806d';g.fillRect(14,14,31,17);
- g.fillStyle='#9c9b78';g.fillRect(19,11,23,12);g.fillStyle='#3c473f';g.fillRect(23,7,15,10);
- g.fillStyle='#252923';g.fillRect(31,5,24,4);g.fillRect(49,4,7,2);
- g.fillStyle='#c2b78b';g.fillRect(19,16,19,3);g.fillStyle='#d0bd8b';g.fillRect(16,24,6,3);
- g.fillStyle='#252d2a';g.fillRect(13,28,34,3);g.fillStyle='#a78a58';g.fillRect(18,29,6,2);g.fillRect(37,29,6,2);
-}));
-sprites.tank=sprites.tankFrames[0];
-sprites.harvester=sprite(76,48,g=>{
- // broad tracked spice crawler with front cutter
- g.fillStyle='#241b14';g.fillRect(4,39,68,6);g.fillStyle='#3c3930';g.fillRect(7,35,61,9);
- for(let x=11;x<67;x+=9){g.fillStyle='#b18a4e';g.fillRect(x,38,5,3);}
- g.fillStyle='#9b5c2d';g.fillRect(13,20,49,17);g.fillStyle='#c8873e';g.fillRect(17,16,40,12);
- g.fillStyle='#e0ae5d';g.fillRect(22,13,28,7);g.fillStyle='#51412d';g.fillRect(26,8,20,10);
- g.fillStyle='#b7a078';g.fillRect(29,9,14,6);g.fillStyle='#29302b';g.fillRect(30,11,12,3);
- g.fillStyle='#57422b';g.fillRect(3,25,14,10);g.fillRect(59,23,13,12);
- g.fillStyle='#d7a64c';g.fillRect(1,27,12,3);g.fillRect(64,25,10,3);
- g.fillStyle='#e7bd72';g.fillRect(18,19,7,3);g.fillRect(50,19,7,3);
- g.fillStyle='#4c3421';g.fillRect(20,31,35,3);
+function tankSprite(step){
+ return sprite(62,43,g=>{
+  // shadow and individually articulated track runs
+  poly(g,[[3,34],[10,29],[51,29],[60,34],[55,41],[9,41]],'#201914');
+  poly(g,[[5,31],[12,28],[51,28],[58,32],[55,39],[10,39]],'#514638');
+  for(let i=0;i<6;i++){
+   let x=10+i*7+(step?2:0);
+   g.fillStyle='#a18b62';g.fillRect(x,33,4,3);
+   g.fillStyle='#282b26';g.fillRect(x+1,37,3,1);
+  }
+  // low angular hull with sloped glacis and dark lower edge
+  poly(g,[[8,22],[16,17],[44,17],[54,23],[51,33],[12,34],[6,29]],'#29302b');
+  poly(g,[[11,22],[18,19],[43,19],[51,24],[48,30],[13,31],[9,27]],'#66715d');
+  poly(g,[[11,22],[18,19],[27,20],[23,25],[12,27]],'#a2a083');
+  poly(g,[[24,21],[43,20],[49,24],[46,28],[23,28]],'#85866b');
+  poly(g,[[13,29],[48,28],[50,32],[14,33]],'#343b34');
+  // turret ring and compact cast turret
+  poly(g,[[20,18],[25,14],[40,14],[46,18],[43,24],[24,24]],'#30352e');
+  poly(g,[[23,16],[27,12],[39,12],[44,16],[41,21],[26,21]],'#a39a75');
+  poly(g,[[27,13],[38,12],[42,15],[37,17],[25,17]],'#c0b48c');
+  // gun mantlet and long tapered barrel
+  poly(g,[[37,14],[43,13],[47,14],[47,17],[42,18],[38,17]],'#555b4a');
+  poly(g,[[44,14],[59,10],[61,11],[60,14],[45,17]],'#252b27');
+  line(g,[[47,14],[59,11]],'#b4a77d',1);
+  // armour seams, vision slits and house insignia
+  line(g,[[15,23],[22,22],[25,25]],'#c3b88d',1);
+  line(g,[[29,18],[37,18]],'#3c453b',1);
+  poly(g,[[17,26],[21,25],[23,27],[19,28]],'#d0bd8c');
+  poly(g,[[31,22],[35,22],[34,24],[30,24]],'#27312d');
+ });
+}
+sprites.tankFrames=[tankSprite(0),tankSprite(1)];sprites.tank=sprites.tankFrames[0];
+sprites.harvester=sprite(78,49,g=>{
+ // wide crawler silhouette, raised cabin and unmistakable forward spice cutter
+ poly(g,[[2,39],[9,33],[65,33],[76,38],[71,46],[8,46]],'#211a14');
+ poly(g,[[7,36],[14,33],[65,34],[72,39],[67,43],[10,43]],'#54402a');
+ for(let i=0;i<8;i++){let x=12+i*7;g.fillStyle='#b08a4d';g.fillRect(x,38,4,3);g.fillStyle='#30281e';g.fillRect(x+1,42,3,1);}
+ poly(g,[[10,24],[18,17],[58,17],[67,25],[64,37],[14,37],[7,31]],'#985b2c');
+ poly(g,[[14,23],[22,19],[56,19],[63,26],[59,33],[15,33],[11,29]],'#c17d39');
+ poly(g,[[18,20],[28,17],[48,18],[54,23],[25,24]],'#dfa34f');
+ // cab is offset and glazed, with a heavy protective brow
+ poly(g,[[27,10],[34,7],[48,9],[54,16],[49,22],[30,21],[24,16]],'#493b2a');
+ poly(g,[[31,11],[36,9],[46,11],[49,16],[44,18],[31,17]],'#a9a080');
+ poly(g,[[32,12],[45,12],[47,16],[34,16]],'#28302b');
+ line(g,[[33,11],[44,11]],'#d7bb7c',1);
+ // cutter gantry and rotating toothed pickup drum
+ poly(g,[[6,25],[16,22],[17,32],[11,37],[4,34]],'#51402c');
+ poly(g,[[1,29],[10,26],[12,30],[5,34]],'#d6a14b');
+ line(g,[[3,34],[14,31],[18,33]],'#2c261d',2);
+ for(let i=0;i<4;i++){let x=4+i*3;poly(g,[[x,33],[x+2,32],[x+3,36],[x+1,37]],'#e5bc6b');}
+ poly(g,[[60,25],[70,23],[76,28],[72,34],[62,33]],'#6c4b2b');
+ line(g,[[20,28],[53,28]],'#704421',2);
+ line(g,[[22,22],[27,21]],'#f0bd68',1);
 });
-sprites.outpost=sprite(64,56,g=>{
- g.fillStyle='#241b14';g.fillRect(4,48,56,5);g.fillStyle='#5b4c38';g.fillRect(8,29,48,20);
- g.fillStyle='#8c7957';g.fillRect(12,24,40,13);g.fillStyle='#c0a77a';g.fillRect(16,19,32,9);
- g.fillStyle='#4a4030';g.fillRect(20,12,24,10);g.fillStyle='#b49b6b';g.fillRect(24,8,16,8);
- g.fillStyle='#d1b781';g.fillRect(27,5,10,5);
- g.fillStyle='#282d29';g.fillRect(27,31,10,18);g.fillStyle='#c5aa73';g.fillRect(29,34,6,12);
- g.fillStyle='#a48d63';g.fillRect(5,34,7,8);g.fillRect(52,34,7,8);
- g.fillStyle='#34372f';g.fillRect(2,45,60,4);
- // antenna and comms dish
- g.fillStyle='#d0bd91';g.fillRect(46,12,2,18);g.fillRect(42,12,10,2);
- g.fillStyle='#756044';g.fillRect(45,9,5,4);
+sprites.outpost=sprite(66,58,g=>{
+ poly(g,[[3,49],[12,43],[54,43],[64,49],[57,54],[9,54]],'#241c16');
+ poly(g,[[8,42],[15,28],[49,28],[58,43],[52,49],[12,48]],'#5c4b36');
+ poly(g,[[13,30],[19,23],[45,23],[53,31],[49,43],[16,43]],'#8d7957');
+ poly(g,[[17,27],[22,19],[42,19],[49,28],[45,35],[19,35]],'#b39a6e');
+ poly(g,[[22,20],[27,13],[39,13],[45,20],[41,26],[25,26]],'#6a5a40');
+ poly(g,[[26,15],[31,9],[38,9],[42,15],[38,20],[29,20]],'#c0a97a');
+ poly(g,[[28,32],[38,30],[40,46],[26,46]],'#292c26');
+ poly(g,[[30,34],[36,33],[37,44],[29,44]],'#bda574');
+ // buttresses, antenna mast and dish
+ poly(g,[[5,38],[12,34],[16,39],[12,45],[6,44]],'#a18a62');
+ poly(g,[[50,35],[58,37],[60,44],[53,46],[49,41]],'#756044');
+ line(g,[[48,22],[49,7],[51,4]],'#d0bd91',1);
+ line(g,[[44,11],[54,11]],'#b49a6a',2);
+ poly(g,[[45,7],[50,5],[54,8],[51,12]],'#817052');
+ line(g,[[18,30],[23,34],[22,42]],'#d0b985',1);
 });
-sprites.wind=sprite(48,60,g=>{
- g.fillStyle='#241b14';g.fillRect(7,52,34,5);g.fillStyle='#6c6653';g.fillRect(17,23,14,30);
- g.fillStyle='#b6a37c';g.fillRect(19,17,10,12);g.fillStyle='#353c36';g.fillRect(20,29,8,19);
- g.fillStyle='#d5c69c';g.fillRect(23,2,3,22);g.fillRect(12,11,25,3);g.fillRect(24,10,2,15);
- g.fillStyle='#9d8a63';g.fillRect(20,19,9,5);g.fillStyle='#39483f';g.fillRect(21,34,6,11);
- g.fillStyle='#c4ae7e';g.fillRect(14,50,20,3);
+sprites.wind=sprite(54,62,g=>{
+ poly(g,[[7,54],[15,49],[40,49],[48,54],[41,58],[13,58]],'#211a15');
+ poly(g,[[21,19],[32,18],[34,53],[20,53]],'#514c3d');
+ poly(g,[[23,22],[29,21],[30,51],[23,51]],'#9c8d6c');
+ poly(g,[[19,16],[26,11],[35,15],[34,23],[25,26],[19,22]],'#b6a27b');
+ // mast head, hub and three distinct swept blades
+ poly(g,[[23,13],[26,9],[32,10],[34,15],[29,19],[24,17]],'#d1bd91');
+ g.fillStyle='#e1d0a7';g.fillRect(27,11,4,4);
+ poly(g,[[28,12],[26,1],[29,0],[32,10]],'#d8c8a1');
+ poly(g,[[27,13],[13,18],[11,15],[25,10]],'#c6b48b');
+ poly(g,[[29,13],[38,25],[35,27],[27,16]],'#b7a47b');
+ line(g,[[22,27],[31,27]],'#d4c39b',1);
 });
-function dims(){let r=view.getBoundingClientRect();canvas.width=Math.max(320,Math.floor(r.width*devicePixelRatio));canvas.height=Math.max(240,Math.floor(r.height*devicePixelRatio));ctx.imageSmoothingEnabled=false;scale=Math.min(canvas.width/900,canvas.height/570);ox=canvas.width/2+panX;oy=canvas.height*.48+panY;}
-function iso(x,y){let z=scale*zoom;return {x:ox+(x-y)*TW*z/2,y:oy+(x+y)*TH*z/2};}
-function zScale(){return scale*zoom;}
-function tilePoly(p){const z=zScale();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+TW*z/2,p.y+TH*z/2);ctx.lineTo(p.x,p.y+TH*z);ctx.lineTo(p.x-TW*z/2,p.y+TH*z/2);ctx.closePath();}
-function visible(x,y){let sources=[{x:11,y:12,r:5},...units.map(u=>({x:u.x,y:u.y,r:4}))];map.flat().forEach((t,i)=>{if(t.outpost)sources.push({x:i%W,y:Math.floor(i/W),r:3});});return sources.some(s=>Math.hypot(s.x-x,s.y-y)<=s.r);}
 function drawTile(x,y,t){
  const z=zScale(),p=iso(x,y),w=TW*z,h=TH*z;
  const palette={sand:['#b88d5a','#c69b65','#a77d50'],spice:['#a87943','#bd8a49','#d09b50'],rock:['#675744','#78644a','#554735'],ridge:['#8a6846','#a17a50','#725638'],base:['#8f7654','#a48a62','#776044']};
