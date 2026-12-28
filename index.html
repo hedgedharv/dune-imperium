@@ -1,115 +1,77 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#17120e">
-<title>Dune: Imperium — Arrakis</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17130e"><title>DUNE: Imperium — Arrakis</title>
 <style>
-:root{--gold:#e4bd78;--sand:#d8b77e;--ink:#17130f;--glass:rgba(20,18,15,.78);--line:rgba(226,184,112,.42);--muted:#d0c0a4}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8d6944;color:#f4e8d2;font-family:Georgia,serif}#game{position:fixed;inset:0}canvas{display:block}
-#top{position:fixed;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;background:linear-gradient(180deg,rgba(14,12,10,.82),transparent)}
-.brand{font-size:clamp(18px,4vw,28px);letter-spacing:.18em;color:var(--gold);text-shadow:0 3px 14px #000}.sub{font:9px Arial;letter-spacing:.3em;color:#e3d3b7;margin-top:4px}
-.resources{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.resource{background:var(--glass);border:1px solid var(--line);border-radius:4px;padding:7px 10px;min-width:62px;text-align:center;font:9px Arial;letter-spacing:.12em;color:#d5c3a5;backdrop-filter:blur(10px)}.resource b{color:#f3d39a;font: bold 16px Arial;display:block;margin-top:3px}
-#left{position:fixed;left:14px;top:104px;width:205px;max-width:43vw;pointer-events:none}.panel{background:var(--glass);border:1px solid var(--line);border-radius:5px;padding:12px 13px;box-shadow:0 12px 35px #160e0870;backdrop-filter:blur(12px)}.panel h3{margin:0 0 8px;color:var(--gold);font-size:12px;letter-spacing:.16em;text-transform:uppercase}.small{font:11px/1.5 Arial,sans-serif;color:var(--muted)}
-#right{position:fixed;right:14px;top:104px;width:205px;max-width:43vw;display:flex;flex-direction:column;gap:9px}
-button{background:rgba(47,36,25,.94);color:#f6e7ca;border:1px solid #b18a55;border-radius:3px;padding:10px 8px;font:11px Arial;letter-spacing:.07em;cursor:pointer;touch-action:manipulation;text-transform:uppercase;box-shadow:0 3px 10px #0004}button:active{background:#79572f}button.primary{background:linear-gradient(135deg,#a77a3d,#644522);color:#fff0d1;border-color:#e3bd78}button:disabled{opacity:.35}
-#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#actions button{min-height:42px}
-#bottom{position:fixed;bottom:0;left:0;right:0;padding:20px 14px max(13px,env(safe-area-inset-bottom));display:flex;gap:9px;align-items:end;background:linear-gradient(transparent,rgba(14,11,9,.94) 42%);pointer-events:none}
-#log{pointer-events:auto;flex:1;min-width:0;max-width:620px;background:var(--glass);border:1px solid var(--line);border-radius:4px;padding:9px 11px;font:11px/1.45 Arial;color:#e4d4b7;max-height:76px;overflow:auto;backdrop-filter:blur(10px)}
-#turn{pointer-events:auto;margin-left:auto;min-width:118px}
-#hint{position:fixed;left:50%;top:76px;transform:translateX(-50%);font:9px Arial;letter-spacing:.13em;color:#f3d8a4;background:rgba(24,19,14,.72);padding:7px 11px;border:1px solid var(--line);border-radius:3px;white-space:nowrap;pointer-events:none}
-#selected{margin-top:8px;color:#fff0d1;font:11px Arial}.pill{display:inline-block;border:1px solid #b08a56;border-radius:2px;padding:3px 6px;margin:3px 3px 0 0;font:9px Arial;letter-spacing:.08em;color:#e9ca91}
-@media(max-width:600px){#top{padding:9px}.brand{font-size:16px}.sub{font-size:7px}.resource{min-width:47px;padding:5px 6px;font-size:8px}.resource b{font-size:13px}#left{top:88px;left:8px;width:143px}#right{top:auto;bottom:105px;right:8px;width:146px;gap:5px}.panel{padding:8px}.panel h3{font-size:10px;margin-bottom:5px}.small{font-size:9px;line-height:1.35}#actions button{padding:7px 3px;font-size:9px;min-height:35px}#hint{top:67px;font-size:8px;padding:5px 8px}#bottom{padding-left:8px;padding-right:8px}#log{font-size:9px;max-height:59px;padding:7px}#turn{min-width:92px;padding:9px 5px;font-size:9px}}
-</style>
-</head>
-<body>
-<div id="game"></div>
-<header id="top"><div><div class="brand">DUNE <span style="color:#eee6d4">: IMPERIUM</span></div><div class="sub">A REAL-TIME DESERT CAMPAIGN · ARRAKIS</div></div><div class="resources"><div class="resource">SPICE<b id="spice">30</b></div><div class="resource">SOLARI<b id="solari">80</b></div><div class="resource">WATER<b id="water">12</b></div><div class="resource">TROOPS<b id="troops">6</b></div></div></header>
-<div id="hint">SELECT A SECTOR · DRAG TO ORBIT · PINCH TO ZOOM</div>
-<aside id="left"><div class="panel"><h3 id="tileTitle">Arrakis</h3><div class="small" id="tileInfo">Select a territory to inspect its resources and strategic value.</div><div id="selected"></div></div></aside>
-<aside id="right"><div class="panel"><h3>House Atreides</h3><div class="small">Secure the spice fields. Establish desert outposts. Control the deep desert before the Harkonnen advance.</div><div style="margin-top:8px" class="small">TURN <b id="turnNum" style="color:#e2bf7c">1</b> · <span id="threat">HARKONNEN: DORMANT</span></div></div><div class="panel"><h3>Command</h3><div id="actions"><button id="harvest">Harvest spice</button><button id="build">Build outpost</button><button id="recruit">Recruit troops</button><button id="move">Move patrol</button></div></div></aside>
-<footer id="bottom"><div id="log">The Atreides have arrived on Arrakis. The desert is vast, and the spice must flow.</div><button class="primary" id="endTurn">END TURN →</button></footer>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const mount=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xb38c5d);scene.fog=new THREE.FogExp2(0xb38c5d,.018);
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,150);camera.position.set(0,24,28);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffe8c7,0x59402c,1.65));
-const sun=new THREE.DirectionalLight(0xffd49b,3.3);sun.position.set(-9,18,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;sun.shadow.bias=-.0003;scene.add(sun);
-const fill=new THREE.DirectionalLight(0xffe2bd,.65);fill.position.set(12,8,-12);scene.add(fill);
-const world=new THREE.Group();scene.add(world);
-const mat=(c,r=.88,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const sandPalette=[0xc69b62,0xd4ad75,0xb98c56,0xe0bd86,0xa97d4c];
-const tiles=[],units=[];let selected=null,moveMode=false,turn=1;
-const hexShape=new THREE.Shape();for(let i=0;i<6;i++){let a=Math.PI/3*i+Math.PI/6,x=Math.cos(a)*1.0,z=Math.sin(a)*1.0;if(i===0)hexShape.moveTo(x,z);else hexShape.lineTo(x,z);}hexShape.closePath();
-const hexEdges=new THREE.EdgesGeometry(new THREE.CylinderGeometry(1,1,.025,6));
-const outlineMat=new THREE.LineBasicMaterial({color:0xf5d9a0,transparent:true,opacity:0});
-const selectMat=new THREE.LineBasicMaterial({color:0xffe1a0,transparent:true,opacity:.98});
-const groundMat=mat(0xc49a65,1);
-function makeSandTexture(){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#c49a65';x.fillRect(0,0,512,512);for(let i=0;i<24000;i++){let v=120+Math.random()*100;x.fillStyle='rgba('+v+','+(v*.78)+','+(v*.52)+','+(Math.random()*.13)+')';x.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*2,1);}for(let i=0;i<85;i++){x.strokeStyle='rgba(238,207,157,.09)';x.lineWidth=1+Math.random()*2;x.beginPath();let y=Math.random()*512;x.moveTo(0,y);x.bezierCurveTo(130,y-18,350,y+18,512,y-10);x.stroke();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.colorSpace=THREE.SRGBColorSpace;return t;}
-groundMat.map=makeSandTexture();
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100,220,220),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;
-const pos=ground.geometry.attributes.position;for(let i=0;i<pos.count;i++){let x=pos.getX(i),z=pos.getY(i);let h=Math.sin(x*.19+Math.sin(z*.11)*1.8)*.42+Math.sin(z*.29+x*.08)*.18+Math.cos(x*.07-z*.13)*.26+Math.sin(x*.48+z*.2)*.045;pos.setZ(i,h);}ground.geometry.computeVertexNormals();world.add(ground);
-function dune(x,z,sx,sz,h,rot){const g=new THREE.SphereGeometry(1,24,14);const m=new THREE.Mesh(g,mat(0xc99f69,1));m.scale.set(sx,h,sz);m.position.set(x,h-.08,z);m.rotation.y=rot; m.castShadow=true;m.receiveShadow=true;world.add(m);}
-for(let i=0;i<32;i++){let a=i*2.399,r=11+Math.random()*20;dune(Math.cos(a)*r,Math.sin(a)*r,2.8+Math.random()*4,1.5+Math.random()*2,.25+Math.random()*.5,a);}
-function rockCluster(x,z,scale=1){const group=new THREE.Group();for(let i=0;i<5;i++){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+Math.random()*.65,1),mat([0x75634e,0x8b7356,0x665743][i%3],.95));rock.position.set((Math.random()-.5)*1.6,.35+Math.random()*.35,(Math.random()-.5)*1.4);rock.scale.set(1+Math.random()*.4,1.1+Math.random(),.8+Math.random()*.4);rock.rotation.set(Math.random()*.4,Math.random()*3,Math.random()*.3);rock.castShadow=true;rock.receiveShadow=true;group.add(rock);}group.position.set(x,0,z);group.scale.setScalar(scale);world.add(group);return group;}
-const types=['Spice field','Rock basin','Sietch','Open desert','Spice field','Ridge'];
-for(let q=-3;q<=3;q++)for(let r=-3;r<=3;r++){if(Math.abs(q+r)>3)continue;let x=1.73*(q+r/2),z=1.5*r;let n=Math.abs(q*13+r*7)%types.length,type=types[n];
-let pick=new THREE.Mesh(new THREE.CircleGeometry(.98,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));pick.rotation.x=-Math.PI/2;pick.position.set(x,.035,z);pick.userData.tile=true;world.add(pick);
-let edge=new THREE.LineSegments(hexEdges,outlineMat.clone());edge.position.set(x,.055,z);edge.scale.set(.99,1,.99);edge.visible=false;world.add(edge);
-let ring=new THREE.LineSegments(hexEdges,selectMat.clone());ring.position.set(x,.07,z);ring.scale.set(1.03,1,1.03);ring.visible=false;world.add(ring);
-let t={q,r,x,z,type,mesh:pick,edge,ring,owner:(q===0&&r===0)?'atreides':null,spice:type==='Spice field'?12:0,water:type==='Rock basin'?4:type==='Sietch'?3:0,outpost:q===0&&r===0,enemy:false,decor:[]};tiles.push(t);
-if(type==='Spice field'){for(let k=0;k<7;k++){let crystal=new THREE.Mesh(new THREE.ConeGeometry(.13+Math.random()*.1,.5+Math.random()*.55,5),mat(k%2?0xe5a23a:0xf0bd55,.4,.12));crystal.position.set(x+(Math.random()-.5)*1.2,.28,z+(Math.random()-.5)*1.1);crystal.rotation.z=(Math.random()-.5)*.25;crystal.castShadow=true;world.add(crystal);t.decor.push(crystal);}let patch=new THREE.Mesh(new THREE.CircleGeometry(.62,32),mat(0x9b6234,1));patch.rotation.x=-Math.PI/2;patch.position.set(x,.018,z);world.add(patch);t.decor.push(patch);}
-if(type==='Rock basin'||type==='Ridge'){let rocks=rockCluster(x+(Math.random()-.5)*.4,z, type==='Ridge'?1.35:.85);t.decor.push(rocks);}
-if(type==='Sietch'){const b=new THREE.Group();let dome=new THREE.Mesh(new THREE.SphereGeometry(.48,18,12,0,Math.PI*2,0,Math.PI/2),mat(0x8b765b));dome.position.y=.18;dome.castShadow=true;b.add(dome);let door=new THREE.Mesh(new THREE.BoxGeometry(.18,.34,.04),mat(0x332a20));door.position.set(0,.16,.44);b.add(door);b.position.set(x,0,z);world.add(b);t.decor.push(b);}
-}
-function makeOutpost(t){const g=new THREE.Group();const base=new THREE.Mesh(new THREE.CylinderGeometry(.62,.75,.22,12),mat(0x5d5142));base.position.y=.12;base.castShadow=true;g.add(base);const body=new THREE.Mesh(new THREE.BoxGeometry(.75,.55,.62),mat(0x9d8764));body.position.y=.48;body.castShadow=true;g.add(body);const roof=new THREE.Mesh(new THREE.ConeGeometry(.56,.42,4),mat(0x514536));roof.position.y=.94;roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);for(let i=0;i<2;i++){let tank=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.48,10),mat(0x68756d,.55,.3));tank.position.set(i?-.5:.5,.4,0);g.add(tank);}g.position.set(t.x,0,t.z);world.add(g);t.building=g;}
-function addUnit(t,enemy=false){
- const g=new THREE.Group();
- const suit=mat(enemy?0x5b2922:0x263d42,.82),fabric=mat(enemy?0x8a3c2c:0x78877b,.96),dark=mat(0x202421,.72),metal=mat(0x69716d,.42,.55),skin=mat(0x9b785b);
- function part(geo,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
- // Layered stillsuit torso, segmented armour and hood
- part(new THREE.CapsuleGeometry(.19,.38,5,9),suit,0,.67,0,1,1,.78);
- part(new THREE.SphereGeometry(.19,16,12),fabric,0,.99,-.015,1,.9,.9);
- part(new THREE.SphereGeometry(.16,16,12),dark,0,1.08,.015,1,.78,1);
- part(new THREE.BoxGeometry(.31,.22,.12),metal,-.12,.69,.11,.9,1,.6);
- part(new THREE.BoxGeometry(.31,.22,.12),metal,.12,.69,.11,.9,1,.6);
- // shoulder guards
- part(new THREE.SphereGeometry(.14,12,10),suit,-.25,.83,0,1,.7,1.1);
- part(new THREE.SphereGeometry(.14,12,10),suit,.25,.83,0,1,.7,1.1);
- // legs and boots
- for(const side of [-1,1]){part(new THREE.CapsuleGeometry(.065,.27,4,7),suit,side*.105,.29,0,1,1,1);part(new THREE.BoxGeometry(.13,.09,.23),dark,side*.105,.075,.045);}
- // arms, gloves, rifle
- const arm1=part(new THREE.CapsuleGeometry(.055,.27,4,7),fabric,-.28,.65,.015);arm1.rotation.z=-.25;
- const arm2=part(new THREE.CapsuleGeometry(.055,.27,4,7),fabric,.28,.65,.015);arm2.rotation.z=.25;
- part(new THREE.BoxGeometry(.055,.055,.65),dark,.12,.63,.34).rotation.x=-.08;
- part(new THREE.CylinderGeometry(.025,.025,.16,8),metal,.12,.63,.68).rotation.x=Math.PI/2;
- // flowing shoulder mantle
- const cape=part(new THREE.ConeGeometry(.28,.55,8,1,true),fabric,0,.48,-.19);cape.rotation.x=Math.PI;
- // small backpack and breathing tubes
- part(new THREE.BoxGeometry(.2,.3,.16),dark,0,.69,-.16);
- const tube=part(new THREE.TorusGeometry(.11,.018,6,18,Math.PI),metal,.13,.88,.06);tube.rotation.z=Math.PI/2;
- g.position.set(t.x+(Math.random()-.5)*.65,.02,t.z+(Math.random()-.5)*.65);world.add(g);
- units.push({group:g,t,enemy,phase:Math.random()*6.28});return g;
-}
-const home=tiles.find(t=>t.q===0&&t.r===0);makeOutpost(home);addUnit(home);addUnit(home);addUnit(tiles.find(t=>t.q===1&&t.r===0));
-function select(t){if(!t)return;selected=t;tiles.forEach(x=>{x.ring.visible=x===t;});document.getElementById('tileTitle').textContent=t.type;document.getElementById('tileInfo').textContent=(t.owner==='atreides'?'Atreides territory. ':'Unclaimed territory. ')+(t.type==='Spice field'?'Rich spice deposits. ':t.type==='Sietch'?'A potential source of water. ':'')+'Spice: '+t.spice+' · Water: '+t.water;document.getElementById('selected').innerHTML=(t.owner==='atreides'?'<span class="pill">ATREIDES</span>':'<span class="pill">UNCLAIMED</span>')+(t.outpost?'<span class="pill">OUTPOST</span>':'');}
-select(home);
-const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null,lastX=0,lastY=0,dragging=false;
-renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};lastX=e.clientX;lastY=e.clientY;});
-renderer.domElement.addEventListener('pointermove',e=>{if(e.buttons===1&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>7){dragging=true;world.rotation.y+=(e.clientX-lastX)*.005;camera.position.y=Math.max(8,Math.min(24,camera.position.y-(e.clientY-lastY)*.018));}lastX=e.clientX;lastY=e.clientY;});
-renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;let moved=Math.hypot(e.clientX-down.x,e.clientY-down.y)>8;if(!moved){pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);let hit=ray.intersectObjects(tiles.map(t=>t.mesh));if(hit.length){let t=tiles.find(t=>t.mesh===hit[0].object);if(moveMode){if(t.owner!=='atreides'&&state.troops>=2){state.troops-=2;t.owner='atreides';t.outpost=false;addUnit(t);moveMode=false;log('Patrol secured '+t.type+'. Atreides influence spreads.');update();select(t);}else log('Choose an unclaimed territory and spend 2 troops to secure it.');}else select(t);}}down=null;dragging=false;});
-let pinch=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)camera.position.setLength(Math.max(10,Math.min(32,camera.position.length()-(d-pinch)*.035)));pinch=d;}},{passive:true});renderer.domElement.addEventListener('touchend',()=>pinch=0);
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17140f;color:#e7d3ad;font-family:Georgia,serif}#app{height:100dvh;display:grid;grid-template-rows:54px 1fr 78px;background:#211b14}.top{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;background:linear-gradient(#443626,#211a13);border-bottom:2px solid #987143;box-shadow:0 2px 8px #000;z-index:2}.logo{font:bold 22px Georgia;letter-spacing:4px;color:#e7c68c;text-shadow:2px 2px #24170d}.logo small{display:block;font:8px Arial;letter-spacing:3px;color:#b99b6e}.resources{display:flex;gap:5px}.res{min-width:55px;padding:5px 7px;text-align:center;background:#19150f;border:1px solid #80613b;box-shadow:inset 0 0 8px #000;font:8px Arial;letter-spacing:1px;color:#bca37d}.res b{display:block;font:bold 15px Arial;color:#f0d49e;margin-top:2px}#main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 190px}.viewport{position:relative;overflow:hidden;background:#927044;min-width:0}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}.side{background:linear-gradient(90deg,#2b2117,#17130f);border-left:2px solid #8c693e;padding:9px;display:flex;flex-direction:column;gap:8px;overflow:auto}.box{border:1px solid #86623a;background:linear-gradient(145deg,#393023,#1c1711);padding:8px;box-shadow:inset 0 0 12px #000}.box h3{margin:0 0 6px;color:#e0bc7d;font:bold 11px Georgia;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid #6c5030;padding-bottom:5px}.desc{font:10px/1.45 Arial;color:#c7b18c}.btns{display:grid;grid-template-columns:1fr 1fr;gap:5px}button{border:1px solid #a17b48;background:linear-gradient(#685034,#352719);color:#f0d8ae;padding:9px 4px;font:bold 9px Arial;letter-spacing:.5px;text-transform:uppercase;text-shadow:1px 1px #000;box-shadow:inset 0 1px #b99a69,0 2px 3px #000;cursor:pointer;touch-action:manipulation}button:active{background:#947144}button:disabled{opacity:.4}.bottom{display:flex;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(#32271b,#17120d);border-top:2px solid #987143;z-index:2}.message{flex:1;min-width:0;height:52px;overflow:hidden;border:1px solid #725333;background:#100e0a;padding:7px 9px;font:10px/1.4 Arial;color:#d4bd94;box-shadow:inset 0 0 10px #000}.end{min-width:105px;height:48px;background:linear-gradient(#9b743f,#5c3d20);font-size:10px}.tag{font:8px Arial;letter-spacing:1px;color:#e2bc7a}.mobile-actions{display:none}
+@media(max-width:650px){#app{grid-template-rows:48px 1fr 70px}.logo{font-size:17px}.logo small{font-size:6px}.res{min-width:42px;padding:4px 3px;font-size:7px}.res b{font-size:13px}#main{grid-template-columns:minmax(0,1fr) 126px}.side{padding:5px;gap:5px}.box{padding:6px}.box h3{font-size:9px;letter-spacing:1px}.desc{font-size:9px}.btns{grid-template-columns:1fr}.btns button{padding:8px 2px;font-size:8px}.bottom{padding:5px;gap:5px}.message{height:54px;font-size:9px}.end{min-width:76px;font-size:8px;padding:5px}}
+@media(max-width:390px){#main{grid-template-columns:minmax(0,1fr) 112px}.res{min-width:37px}}
+</style></head><body><div id="app">
+<header class="top"><div class="logo">DUNE <small>THE SPICE WAR · ARRAKIS</small></div><div class="resources"><div class="res">SPICE<b id="spice">30</b></div><div class="res">SOLARI<b id="solari">80</b></div><div class="res">WATER<b id="water">12</b></div><div class="res">TROOPS<b id="troops">6</b></div></div></header>
+<main id="main"><section class="viewport"><canvas id="screen"></canvas></section><aside class="side"><div class="box"><h3 id="sector">ARRAKEEN</h3><div class="desc" id="info">House Atreides command post. Select a territory on the map.</div><div class="tag" id="owner" style="margin-top:7px">ATREIDES CONTROL</div></div><div class="box"><h3>HOUSE ATREIDES</h3><div class="desc">Secure the spice fields. Build your base. The Harkonnen are advancing from the deep desert.</div><div class="tag" style="margin-top:8px">TURN <b id="turn">1</b> · <span id="threat">THREAT LOW</span></div></div><div class="box"><h3>ORDERS</h3><div class="btns"><button id="harvest">Harvest spice</button><button id="build">Build outpost</button><button id="recruit">Train infantry</button><button id="move">Move patrol</button></div></div><div class="box"><h3>FIELD INTEL</h3><div class="desc" id="intel">Spice detected in the eastern basin. Secure the field before enemy scouts arrive.</div></div></aside></main>
+<footer class="bottom"><div class="message" id="log">The Atreides expedition has landed. The spice must flow.</div><button class="end" id="end">END TURN<br>▶</button></footer></div>
+<script>
+(()=>{
+const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d'),view=document.querySelector('.viewport');
+const W=24,H=24,TW=42,TH=22;let scale=1,ox=0,oy=0,drag=null,selected={x:11,y:12},moveMode=false,turn=1;
 const state={spice:30,solari:80,water:12,troops:6};
+const map=[],units=[],decor=[];
+const rand=(x,y)=>{let n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
+for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){let n=rand(x,y),type=n<.12?'rock':n<.29?'spice':n<.36?'ridge':'sand';map[y][x]={type,owner:null,spice:type==='spice'?12:0,water:type==='rock'?2:0,outpost:false,enemy:false};}}
+map[12][11]={type:'base',owner:'atreides',spice:0,water:1,outpost:true,enemy:false};
+function sprite(w,h,draw){let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d');g.imageSmoothingEnabled=false;draw(g);return c}
+const sprites={};
+sprites.infantry=sprite(28,34,g=>{
+// cast shadow
+g.fillStyle='#33271b';g.fillRect(5,29,19,3);g.fillStyle='#182426';g.fillRect(9,22,5,8);g.fillRect(16,22,5,8);g.fillStyle='#aaa18a';g.fillRect(8,27,7,3);g.fillRect(16,27,7,3);
+// stillsuit body and shoulder mantle
+g.fillStyle='#35494a';g.fillRect(8,13,13,11);g.fillRect(6,15,4,7);g.fillRect(19,15,4,7);g.fillStyle='#758073';g.fillRect(9,14,4,7);g.fillRect(15,14,4,7);g.fillStyle='#b5a17b';g.fillRect(9,12,11,3);
+// hood/head
+g.fillStyle='#263335';g.fillRect(8,4,13,10);g.fillStyle='#b69b72';g.fillRect(10,7,9,5);g.fillStyle='#121d20';g.fillRect(10,8,9,2);g.fillStyle='#d0b17c';g.fillRect(12,5,5,2);
+// rifle
+g.fillStyle='#28251e';g.fillRect(19,16,8,2);g.fillRect(23,14,2,5);g.fillStyle='#9a8765';g.fillRect(18,15,3,4);g.fillStyle='#68766b';g.fillRect(7,18,3,5);
+});
+sprites.harvester=sprite(48,34,g=>{
+g.fillStyle='#2b2117';g.fillRect(4,27,41,5);g.fillStyle='#282b28';g.fillRect(5,25,40,5);g.fillStyle='#5e5340';g.fillRect(7,26,36,3);for(let x=9;x<43;x+=7){g.fillStyle='#9a7544';g.fillRect(x,26,3,2)}
+g.fillStyle='#b36b2d';g.fillRect(8,13,31,13);g.fillStyle='#d69a4c';g.fillRect(12,9,23,7);g.fillStyle='#5a4833';g.fillRect(17,5,13,8);g.fillStyle='#e1bc77';g.fillRect(19,6,9,4);g.fillStyle='#4a3927';g.fillRect(2,17,8,7);g.fillRect(38,16,8,8);g.fillStyle='#e3b44f';g.fillRect(1,18,5,3);g.fillRect(42,17,5,3);
+});
+sprites.outpost=sprite(42,38,g=>{
+g.fillStyle='#2b2118';g.fillRect(3,32,36,4);g.fillStyle='#75654b';g.fillRect(7,18,28,14);g.fillStyle='#b29a70';g.fillRect(10,13,22,8);g.fillStyle='#443a2d';g.fillRect(12,8,18,8);g.fillStyle='#c4a879';g.fillRect(15,5,12,6);g.fillStyle='#5c4b35';g.fillRect(17,20,8,12);g.fillStyle='#d3b97f';g.fillRect(5,23,4,5);g.fillRect(33,23,4,5);g.fillStyle='#81775d';g.fillRect(3,29,36,3);
+});
+sprites.wind=sprite(34,36,g=>{
+g.fillStyle='#30261b';g.fillRect(3,31,29,4);g.fillStyle='#777363';g.fillRect(8,15,18,17);g.fillStyle='#b2a07b';g.fillRect(11,9,12,8);g.fillStyle='#504c40';g.fillRect(13,5,8,7);g.fillStyle='#d3c49b';g.fillRect(16,1,2,13);g.fillRect(9,5,16,2);g.fillStyle='#4d5c57';g.fillRect(14,19,6,8);
+});
+sprites.tank=sprite(42,32,g=>{
+g.fillStyle='#2b2118';g.fillRect(3,25,36,6);g.fillStyle='#41443b';g.fillRect(5,23,32,5);g.fillStyle='#7b775f';g.fillRect(8,13,26,12);g.fillStyle='#9b946f';g.fillRect(12,10,18,9);g.fillStyle='#55513f';g.fillRect(17,6,9,8);g.fillStyle='#28251e';g.fillRect(21,2,17,3);g.fillStyle='#b5a77b';g.fillRect(13,15,15,3);
+});
+function dims(){let r=view.getBoundingClientRect();canvas.width=Math.max(320,Math.floor(r.width*devicePixelRatio));canvas.height=Math.max(240,Math.floor(r.height*devicePixelRatio));ctx.imageSmoothingEnabled=false;scale=Math.min(canvas.width/900,canvas.height/570);ox=canvas.width/2;oy=canvas.height*.48;}
+function iso(x,y){return {x:ox+(x-y)*TW*scale/2,y:oy+(x+y)*TH*scale/2};}
+function tilePoly(p){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+TW*scale/2,p.y+TH*scale/2);ctx.lineTo(p.x,p.y+TH*scale);ctx.lineTo(p.x-TW*scale/2,p.y+TH*scale/2);ctx.closePath();}
+function drawTile(x,y,t){let p=iso(x,y),w=TW*scale,h=TH*scale;tilePoly(p);let c=t.type==='rock'?'#71614a':t.type==='ridge'?'#9a7650':t.type==='spice'?'#b98b51':t.type==='base'?'#9b815b':'#c09a65';ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='rgba(67,47,27,.2)';ctx.lineWidth=.7*scale;ctx.stroke();
+let n=rand(x*2,y*3);ctx.fillStyle=t.type==='spice'?'rgba(230,178,82,.35)':'rgba(246,212,155,.18)';for(let i=0;i<3;i++){let dx=(rand(x+i,y)-.5)*w*.65,dy=(rand(x,y+i)-.5)*h*.45;ctx.fillRect(p.x+dx,p.y+h*.48+dy,2*scale,1*scale);}
+if(t.type==='spice'){ctx.fillStyle='#d7a54d';for(let i=0;i<5;i++){let dx=(rand(x+i,y+4)-.5)*w*.55,dy=(rand(x+4,y+i)-.5)*h*.3;ctx.fillRect(p.x+dx,p.y+h*.48+dy,3*scale,2*scale);}ctx.fillStyle='#f0c46b';ctx.fillRect(p.x-2*scale,p.y+h*.3,2*scale,2*scale);}
+if(t.type==='rock'||t.type==='ridge'){ctx.fillStyle='#544b3c';ctx.fillRect(p.x-8*scale,p.y+h*.25,12*scale,5*scale);ctx.fillStyle='#998369';ctx.fillRect(p.x-5*scale,p.y+h*.15,8*scale,5*scale);ctx.fillStyle='#b49a72';ctx.fillRect(p.x-3*scale,p.y+h*.15,4*scale,2*scale);}
+if(t.owner==='atreides'||t.type==='base'){ctx.fillStyle='#b5c1b1';ctx.fillRect(p.x-3*scale,p.y+h*.38,6*scale,3*scale);ctx.fillStyle='#354b4a';ctx.fillRect(p.x-2*scale,p.y+h*.22,4*scale,5*scale);}
+if(t.outpost&&t.type!=='base')drawSprite(sprites.outpost,p.x,p.y+h*.08,scale*.9);
+if(t.enemy){ctx.fillStyle='#8f3025';ctx.fillRect(p.x-3*scale,p.y+h*.2,6*scale,8*scale);ctx.fillStyle='#d7b178';ctx.fillRect(p.x-2*scale,p.y+h*.2,4*scale,2*scale);}
+if(selected.x===x&&selected.y===y){ctx.strokeStyle='#f4d38d';ctx.lineWidth=2*scale;tilePoly(p);ctx.stroke();ctx.fillStyle='rgba(255,221,151,.12)';tilePoly(p);ctx.fill();}
+}
+function drawSprite(s,x,y,k){ctx.drawImage(s,x-s.width*k/2,y-s.height*k,s.width*k,s.height*k);}
+function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#8d6b43';ctx.fillRect(0,0,canvas.width,canvas.height);
+let minX=0,maxX=W,minY=0,maxY=H;for(let sum=0;sum<W+H;sum++){for(let x=0;x<W;x++){let y=sum-x;if(y<0||y>=H)continue;drawTile(x,y,map[y][x]);let p=iso(x,y);if(map[y][x].type==='base'){drawSprite(sprites.outpost,p.x,p.y+5*scale,scale);} }}
+units.forEach(u=>{let p=iso(u.x,u.y);drawSprite(u.kind==='tank'?sprites.tank:sprites.infantry,p.x,p.y+10*scale,scale);});
+ctx.fillStyle='rgba(22,16,10,.8)';ctx.fillRect(8*scale,8*scale,120*scale,19*scale);ctx.fillStyle='#e0c18a';ctx.font=Math.max(8,9*scale)+'px Arial';ctx.fillText('ARRAKIS · SECTOR '+(selected.x+1)+'-'+(selected.y+1),14*scale,21*scale);
+requestAnimationFrame(draw);}
+function drawUnits(){units.length=0;units.push({x:11,y:12,kind:'infantry'},{x:12,y:12,kind:'infantry'},{x:10,y:12,kind:'tank'});}
+drawUnits();
+function screenToTile(px,py){let wx=(px*devicePixelRatio-ox)/(TW*scale/2),wy=(py*devicePixelRatio-oy)/(TH*scale/2);let x=Math.round((wx+wy)/2),y=Math.round((wy-wx)/2);return {x,y};}
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:false};});
+canvas.addEventListener('pointerup',e=>{if(!drag)return;let d=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);if(d<8){let r=canvas.getBoundingClientRect(),t=screenToTile(e.clientX-r.left,e.clientY-r.top);if(t.x>=0&&t.x<W&&t.y>=0&&t.y<H){selected=t;let cell=map[t.y][t.x];if(moveMode){if(!cell.owner&&state.troops>=2){cell.owner='atreides';state.troops-=2;units.push({x:t.x,y:t.y,kind:'infantry'});moveMode=false;log('Patrol secured the sector. Atreides territory expands.');}else log('Select an unclaimed sector. Two troops required.');}refresh();}}drag=null;});
 function log(s){document.getElementById('log').textContent=s;}
-function update(){for(let k of ['spice','solari','water','troops'])document.getElementById(k).textContent=state[k];document.getElementById('turnNum').textContent=turn;document.getElementById('threat').textContent=turn<3?'HARKONNEN: DORMANT':'HARKONNEN: ACTIVE';}
-document.getElementById('harvest').onclick=()=>{if(selected.type!=='Spice field'||selected.spice<=0){log('Select a spice field with remaining deposits.');return;}let amount=Math.min(10,selected.spice);selected.spice-=amount;state.spice+=amount;state.solari+=Math.floor(amount*.6);log('Harvesters brought in '+amount+' spice. The Imperium takes notice.');update();select(selected);};
-document.getElementById('build').onclick=()=>{if(selected.owner!=='atreides'||selected.outpost){log('Choose Atreides territory without an outpost.');return;}if(state.solari<35||state.water<2){log('An outpost costs 35 solari and 2 water.');return;}state.solari-=35;state.water-=2;selected.outpost=true;makeOutpost(selected);log('Outpost established. This territory will yield resources each turn.');update();select(selected);};
-document.getElementById('recruit').onclick=()=>{if(state.solari<25){log('Recruitment requires 25 solari.');return;}state.solari-=25;state.troops+=3;addUnit(selected);log('Three Atreides troops have joined the campaign.');update();};
-document.getElementById('move').onclick=()=>{moveMode=!moveMode;log(moveMode?'Patrol selected: tap an unclaimed sector to secure it. Costs 2 troops.':'Patrol command cancelled.');};
-document.getElementById('endTurn').onclick=()=>{turn++;let sy=0,wy=0;tiles.filter(t=>t.outpost).forEach(t=>{sy+=t.type==='Spice field'?3:1;wy+=t.water?1:0;});state.spice+=sy;state.solari+=12+sy;state.water+=wy;let owned=tiles.filter(t=>t.owner==='atreides').length;if(turn>=3&&turn%2===1){let targets=tiles.filter(t=>!t.owner&&!t.enemy);if(targets.length){let t=targets[Math.floor(Math.random()*targets.length)];t.enemy=true;let marker=new THREE.Mesh(new THREE.TorusGeometry(.48,.07,8,24),mat(0x9d3328));marker.rotation.x=Math.PI/2;marker.position.set(t.x,.12,t.z);world.add(marker);let flag=new THREE.Mesh(new THREE.ConeGeometry(.12,.45,5),mat(0x8c2e25));flag.position.set(t.x,.5,t.z);world.add(flag);log('Harkonnen scouts have occupied a nearby sector. Expand your territory and prepare for conflict.');}}if(turn%4===0){state.solari=Math.max(0,state.solari-8);log('Guild levies collected. Your outposts generated '+sy+' spice this season.');}else if(!document.getElementById('log').textContent.includes('Harkonnen'))log('Turn '+turn+': outposts generated '+sy+' spice and '+wy+' water. '+owned+' sectors under Atreides control.');update();};
-const target=new THREE.Vector3(0,0,0);let tick=0;function animate(){requestAnimationFrame(animate);tick+=.008;for(const u of units){u.group.position.y=.02+Math.sin(tick*2+u.phase)*.012;u.group.rotation.y=Math.sin(tick*.5+u.phase)*.035;}camera.lookAt(target);renderer.render(scene,camera);}animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});update();
+function refresh(){let c=map[selected.y][selected.x];document.getElementById('sector').textContent=c.type==='base'?'ATREIDES BASE':c.type.toUpperCase()+' SECTOR';document.getElementById('info').textContent=(c.owner?'Atreides territory. ':'Unclaimed desert. ')+(c.type==='spice'?'Rich spice deposits detected. ':c.type==='rock'?'Rocky basin; water traces detected. ':'')+'Spice: '+c.spice+' · Water: '+c.water;document.getElementById('owner').textContent=c.owner?'ATREIDES CONTROL':'UNCLAIMED TERRITORY';for(let k in state)document.getElementById(k).textContent=state[k];document.getElementById('turn').textContent=turn;document.getElementById('threat').textContent=turn<3?'THREAT LOW':'HARKONNEN ACTIVE';}
+document.getElementById('harvest').onclick=()=>{let c=map[selected.y][selected.x];if(c.type!=='spice'||c.spice<=0){log('No harvestable spice in this sector.');return;}let n=Math.min(8,c.spice);c.spice-=n;state.spice+=n;state.solari+=Math.floor(n*.6);log('Spice convoy dispatched. '+n+' units recovered.');refresh();};
+document.getElementById('build').onclick=()=>{let c=map[selected.y][selected.x];if(!c.owner||c.outpost||c.type==='base'){log('Select Atreides territory without a structure.');return;}if(state.solari<35||state.water<2){log('Construction requires 35 solari and 2 water.');return;}state.solari-=35;state.water-=2;c.outpost=true;log('Desert outpost constructed. The flag of Atreides flies over this sector.');refresh();};
+document.getElementById('recruit').onclick=()=>{if(state.solari<25){log('Insufficient solari.');return;}state.solari-=25;state.troops+=3;units.push({x:selected.x,y:selected.y,kind:'infantry'});log('Infantry squad deployed from the garrison.');refresh();};
+document.getElementById('move').onclick=()=>{moveMode=!moveMode;log(moveMode?'Select an unclaimed sector on the battlefield.':'Move order cancelled.');};
+document.getElementById('end').onclick=()=>{turn++;let income=0;map.flat().forEach(c=>{if(c.outpost){income+=c.type==='spice'?3:1;state.water+=c.water?1:0;}});state.spice+=income;state.solari+=12+income;if(turn>=3&&turn%2===1){let x=18+Math.floor(rand(turn,2)*4),y=6+Math.floor(rand(turn,7)*8);map[y][x].enemy=true;document.getElementById('intel').textContent='Harkonnen scouts sighted in the north-east. Reinforce the frontier.';log('Harkonnen raiders have occupied a desert sector. Prepare your defences.');}else log('Turn '+turn+': outposts return '+income+' spice. The desert remains contested.');refresh();};
+function resize(){dims();}new ResizeObserver(resize).observe(view);dims();refresh();draw();
+})();
 </script></body></html>
