@@ -176,6 +176,11 @@ sprites.wind=sprite(54,62,g=>{
  poly(g,[[29,13],[38,25],[35,27],[27,16]],'#b7a47b');
  line(g,[[22,27],[31,27]],'#d4c39b',1);
 });
+function dims(){let r=view.getBoundingClientRect();canvas.width=Math.max(320,Math.floor(r.width*devicePixelRatio));canvas.height=Math.max(240,Math.floor(r.height*devicePixelRatio));ctx.imageSmoothingEnabled=false;scale=Math.min(canvas.width/900,canvas.height/570);ox=canvas.width/2+panX;oy=canvas.height*.48+panY;}
+function iso(x,y){let z=scale*zoom;return {x:ox+(x-y)*TW*z/2,y:oy+(x+y)*TH*z/2};}
+function zScale(){return scale*zoom;}
+function tilePoly(p){const z=zScale();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+TW*z/2,p.y+TH*z/2);ctx.lineTo(p.x,p.y+TH*z);ctx.lineTo(p.x-TW*z/2,p.y+TH*z/2);ctx.closePath();}
+function visible(x,y){let sources=[{x:11,y:12,r:5},...units.map(u=>({x:u.x,y:u.y,r:4}))];map.flat().forEach((t,i)=>{if(t.outpost)sources.push({x:i%W,y:Math.floor(i/W),r:3});});return sources.some(s=>Math.hypot(s.x-x,s.y-y)<=s.r);}
 function drawTile(x,y,t){
  const z=zScale(),p=iso(x,y),w=TW*z,h=TH*z;
  const palette={sand:['#b88d5a','#c69b65','#a77d50'],spice:['#a87943','#bd8a49','#d09b50'],rock:['#675744','#78644a','#554735'],ridge:['#8a6846','#a17a50','#725638'],base:['#8f7654','#a48a62','#776044']};
