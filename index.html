@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dune: Imperium — Arrakis</title>
+<style>
+:root{--gold:#d8ad60;--sand:#c5a16b;--ink:#10100f;--panel:rgba(17,17,15,.92);--muted:#b9a98c}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17130f;color:#f1e6d0;font-family:Georgia,serif}#game{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:0;left:0;right:0;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;background:linear-gradient(#100e0bd9,transparent)}
+.brand{font-size:clamp(18px,4vw,27px);letter-spacing:.14em;color:var(--gold);text-shadow:0 2px 8px #000}.sub{font:10px Arial;letter-spacing:.24em;color:#d1c2a4;margin-top:3px}
+.resources{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.resource{background:#15130fe8;border:1px solid #80643d;padding:7px 9px;min-width:65px;text-align:center;font:12px Arial}.resource b{color:var(--gold);font-size:15px;display:block;margin-top:2px}
+#left{position:fixed;left:12px;top:100px;width:190px;max-width:44vw;pointer-events:none}.panel{background:var(--panel);border:1px solid #80643d;padding:11px 12px;box-shadow:0 8px 28px #0008}.panel h3{margin:0 0 8px;color:var(--gold);font-size:13px;letter-spacing:.13em;text-transform:uppercase}.small{font:11px/1.45 Arial,sans-serif;color:var(--muted)}
+#right{position:fixed;right:12px;top:100px;width:190px;max-width:42vw;display:flex;flex-direction:column;gap:8px}
+button{background:#292116;color:#f4e5c6;border:1px solid #9a7847;padding:10px 8px;font:12px Arial;letter-spacing:.04em;cursor:pointer;touch-action:manipulation}button:active{background:#594324}button.primary{background:#795629;color:#fff0d1;border-color:#d8ad60}button:disabled{opacity:.35}
+#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#actions button{min-height:42px}
+#bottom{position:fixed;bottom:0;left:0;right:0;padding:10px 12px  max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:end;background:linear-gradient(transparent,#100e0bf2 25%);pointer-events:none}
+#log{pointer-events:auto;flex:1;min-width:0;max-width:580px;background:#11100edb;border:1px solid #725633;padding:8px 10px;font:11px/1.4 Arial;color:#d8c7a8;max-height:74px;overflow:auto}
+#turn{pointer-events:auto;margin-left:auto;min-width:112px}
+#hint{position:fixed;left:50%;top:76px;transform:translateX(-50%);font:11px Arial;color:#e2c995;background:#17130fbb;padding:6px 10px;border:1px solid #80643d;white-space:nowrap;pointer-events:none}
+#selected{margin-top:8px;color:#fff0d1;font:12px Arial}.pill{display:inline-block;border:1px solid #8a7049;padding:2px 5px;margin:3px 2px 0 0;font:10px Arial;color:#d9bd8b}
+@media(max-width:600px){#top{padding:9px}.brand{font-size:17px}.sub{font-size:8px}.resource{min-width:49px;padding:5px;font-size:10px}.resource b{font-size:13px}#left{top:88px;left:8px;width:145px}#right{top:auto;bottom:105px;right:8px;width:145px;gap:5px}.panel{padding:8px}#actions button{padding:7px 4px;font-size:10px;min-height:36px}#hint{top:68px;font-size:9px}#bottom{padding-left:8px;padding-right:8px}#log{font-size:10px;max-height:62px}#turn{min-width:95px;padding:9px 5px;font-size:10px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<header id="top"><div><div class="brand">DUNE <span style="color:#eee6d4">: IMPERIUM</span></div><div class="sub">THE DESERT WAR · ARRAKIS</div></div><div class="resources"><div class="resource">SPICE<b id="spice">30</b></div><div class="resource">SOLARI<b id="solari">80</b></div><div class="resource">WATER<b id="water">12</b></div><div class="resource">TROOPS<b id="troops">6</b></div></div></header>
+<div id="hint">TAP A HEX TO SELECT · DRAG TO ROTATE · PINCH TO ZOOM</div>
+<aside id="left"><div class="panel"><h3 id="tileTitle">Arrakis</h3><div class="small" id="tileInfo">Select a territory to inspect its resources and strategic value.</div><div id="selected"></div></div></aside>
+<aside id="right"><div class="panel"><h3>House Atreides</h3><div class="small">Secure the spice fields. Establish outposts. Control the desert before the Harkonnen advance.</div><div style="margin-top:8px" class="small">TURN <b id="turnNum" style="color:#e2bf7c">1</b> · <span id="threat">HARKONNEN: DORMANT</span></div></div><div class="panel"><h3>Command</h3><div id="actions"><button id="harvest">Harvest spice</button><button id="build">Build outpost</button><button id="recruit">Recruit troops</button><button id="move">Move patrol</button></div></div></aside>
+<footer id="bottom"><div id="log">The Atreides have arrived on Arrakis. The desert is vast, and the spice must flow.</div><button class="primary" id="endTurn">END TURN →</button></footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9b7950);scene.fog=new THREE.Fog(0x9b7950,18,34);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(0,12,14);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffe4b5,0x49331d,2.0));const sun=new THREE.DirectionalLight(0xffd49a,2.6);sun.position.set(-7,13,8);sun.castShadow=true;scene.add(sun);
+const world=new THREE.Group();scene.add(world);
+const mat=(c,r=.95)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const sandMats=[mat(0xc5a16b),mat(0xb88e59),mat(0xd0ad79),mat(0xa98250)];
+const tiles=[],units=[];let selected=null,moveMode=false,turn=1;
+const geo=new THREE.CylinderGeometry(1,1,.22,6,1,false);geo.rotateY(Math.PI/6);
+const types=['Spice field','Rock basin','Sietch','Open desert','Spice field','Ridge'];
+for(let q=-3;q<=3;q++)for(let r=-3;r<=3;r++){if(Math.abs(q+r)>3)continue;let x=1.73*(q+r/2),z=1.5*r;let n=Math.abs(q*13+r*7)%types.length,type=types[n];let mesh=new THREE.Mesh(geo,sandMats[(q*q+r*r+q+9)%4]);mesh.position.set(x,0,z);mesh.receiveShadow=true;mesh.userData.tile=true;world.add(mesh);let ring=new THREE.Mesh(new THREE.CylinderGeometry(.83,.83,.025,6),new THREE.MeshBasicMaterial({color:0xe5c17d,transparent:true,opacity:.0}));ring.position.set(x,.13,z);world.add(ring);
+let t={q,r,x,z,type,mesh,ring,owner:(q===0&&r===0)?'atreides':null,spice:type==='Spice field'?12:0,water:type==='Rock basin'?4:type==='Sietch'?3:0,outpost:q===0&&r===0,enemy:false};tiles.push(t);
+if(type==='Spice field'){const crystal=new THREE.Mesh(new THREE.ConeGeometry(.18,.65,5),mat(0xe2a33d,.45));crystal.position.set(x,.52,z);crystal.rotation.z=.15;world.add(crystal);t.decoration=crystal;}
+if(type==='Rock basin'||type==='Ridge'){for(let i=0;i<3;i++){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+((i+q+4)%3)*.1,0),mat(0x77634a));rock.position.set(x+(i-1)*.32,.23,z+.25*((i%2)?1:-1));rock.scale.y=1.3;world.add(rock);}}
+}
+function addUnit(t,enemy=false){const group=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,.42,8),mat(enemy?0x842f25:0x344d63));body.position.y=.42;group.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),mat(enemy?0xb55a3d:0xd4b58a));head.position.y=.7;group.add(head);group.position.set(t.x,0,t.z);world.add(group);units.push({group,t,enemy});}
+const home=tiles.find(t=>t.q===0&&t.r===0);addUnit(home);addUnit(home);addUnit(tiles.find(t=>t.q===1&&t.r===0));
+function ground(){const g=new THREE.Mesh(new THREE.PlaneGeometry(60,60),mat(0x9b7950));g.rotation.x=-Math.PI/2;g.position.y=-.16;world.add(g);for(let i=0;i<90;i++){let dune=new THREE.Mesh(new THREE.SphereGeometry(.25+Math.random()*.6,7,5),mat(0xb08b5b));dune.scale.set(1.8,.18,1);dune.position.set((Math.random()-.5)*40,-.06,(Math.random()-.5)*40);world.add(dune);}}ground();
+const state={spice:30,solari:80,water:12,troops:6,selected:home};
+function log(s){document.getElementById('log').textContent=s;}
+function update(){for(let k of ['spice','solari','water','troops'])document.getElementById(k).textContent=state[k];document.getElementById('turnNum').textContent=turn;document.getElementById('threat').textContent=turn<3?'HARKONNEN: DORMANT':'HARKONNEN: ACTIVE';}
+function select(t){if(!t)return;selected=t;tiles.forEach(x=>x.ring.material.opacity=x===t?.85:0);document.getElementById('tileTitle').textContent=t.type;document.getElementById('tileInfo').textContent=(t.owner==='atreides'?'Atreides territory. ':'Unclaimed territory. ')+(t.type==='Spice field'?'Rich spice deposits. ':t.type==='Sietch'?'A potential source of water. ':'')+'Spice: '+t.spice+' · Water: '+t.water;document.getElementById('selected').innerHTML=(t.owner==='atreides'?'<span class="pill">ATREIDES</span>':'<span class="pill">UNCLAIMED</span>')+(t.outpost?'<span class="pill">OUTPOST</span>':'');}
+select(home);
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8){down=null;return;}pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);let hit=ray.intersectObjects(tiles.map(t=>t.mesh));if(hit.length){let t=tiles.find(t=>t.mesh===hit[0].object);if(moveMode){if(t.owner!=='atreides'&&state.troops>=2){let from=selected;state.troops-=2;t.owner='atreides';t.outpost=false;addUnit(t);moveMode=false;log('Patrol secured '+t.type+'. Atreides influence spreads.');update();select(t);}else log('Choose an unclaimed territory and spend 2 troops to secure it.');}else select(t);}down=null;});
+let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointermove',e=>{if(e.buttons===1&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8){dragging=true;world.rotation.y+=(e.clientX-lastX)*.006;camera.position.y=Math.max(6,Math.min(19,camera.position.y-(e.clientY-lastY)*.025));}lastX=e.clientX;lastY=e.clientY;});renderer.domElement.addEventListener('pointerup',()=>{dragging=false;});
+let dist=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(dist)camera.position.setLength(Math.max(8,Math.min(24,camera.position.length()-(d-dist)*.035)));dist=d;}},{passive:true});renderer.domElement.addEventListener('touchend',()=>dist=0);
+function neighbors(t){return tiles.filter(x=>Math.max(Math.abs(x.q-t.q),Math.abs(x.r-t.r),Math.abs(x.q+x.r-t.q-t.r))<=1&&x!==t);}
+document.getElementById('harvest').onclick=()=>{if(selected.type!=='Spice field'||selected.spice<=0){log('Select a spice field with remaining deposits.');return;}let amount=Math.min(10,selected.spice);selected.spice-=amount;state.spice+=amount;state.solari+=Math.floor(amount*.6);log('Harvesters brought in '+amount+' spice. The Imperium takes notice.');update();select(selected);};
+document.getElementById('build').onclick=()=>{if(selected.owner!=='atreides'||selected.outpost){log('Choose Atreides territory without an outpost.');return;}if(state.solari<35||state.water<2){log('An outpost costs 35 solari and 2 water.');return;}state.solari-=35;state.water-=2;selected.outpost=true;selected.ring.material.color.set(0x75a5a0);log('Outpost established. This territory will yield resources each turn.');update();select(selected);};
+document.getElementById('recruit').onclick=()=>{if(state.solari<25){log('Recruitment requires 25 solari.');return;}state.solari-=25;state.troops+=3;addUnit(selected);log('Three Atreides troops have joined the campaign.');update();};
+document.getElementById('move').onclick=()=>{moveMode=!moveMode;log(moveMode?'Patrol selected: tap an adjacent unclaimed hex to secure it. Costs 2 troops.':'Patrol command cancelled.');};
+document.getElementById('endTurn').onclick=()=>{turn++;let spiceYield=0,waterYield=0;tiles.filter(t=>t.outpost).forEach(t=>{spiceYield+=t.type==='Spice field'?3:1;waterYield+=t.water?1:0;});state.spice+=spiceYield;state.solari+=12+spiceYield;state.water+=waterYield;let owned=tiles.filter(t=>t.owner==='atreides').length;if(turn>=3&&turn%2===1){let targets=tiles.filter(t=>!t.owner&&!t.enemy);if(targets.length){let t=targets[Math.floor(Math.random()*targets.length)];t.enemy=true;t.mesh.material=sandMats[3];let red=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,5,8),mat(0x9c3026));red.rotation.x=Math.PI/2;red.position.set(t.x,.25,t.z);world.add(red);log('Harkonnen scouts have occupied a nearby sector. Expand your territory and prepare for conflict.');}}if(turn%4===0){state.solari=Math.max(0,state.solari-8);log('Guild levies collected. Your outposts generated '+spiceYield+' spice this season.');}else if(!document.getElementById('log').textContent.includes('Harkonnen'))log('Turn '+turn+': outposts generated '+spiceYield+' spice and '+waterYield+' water. '+owned+' sectors under Atreides control.');update();};
+const target=new THREE.Vector3(0,0,0);function animate(){requestAnimationFrame(animate);camera.lookAt(target);renderer.render(scene,camera);}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});update();
+</script></body></html>
