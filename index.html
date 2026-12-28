@@ -33,29 +33,72 @@ for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){let n=rand(x,y),type=n<.12?'
 map[12][11]={type:'base',owner:'atreides',spice:0,water:1,outpost:true,enemy:false};
 function sprite(w,h,draw){let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d');g.imageSmoothingEnabled=false;draw(g);return c}
 const sprites={};
-sprites.infantry=sprite(28,34,g=>{
-// cast shadow
-g.fillStyle='#33271b';g.fillRect(5,29,19,3);g.fillStyle='#182426';g.fillRect(9,22,5,8);g.fillRect(16,22,5,8);g.fillStyle='#aaa18a';g.fillRect(8,27,7,3);g.fillRect(16,27,7,3);
-// stillsuit body and shoulder mantle
-g.fillStyle='#35494a';g.fillRect(8,13,13,11);g.fillRect(6,15,4,7);g.fillRect(19,15,4,7);g.fillStyle='#758073';g.fillRect(9,14,4,7);g.fillRect(15,14,4,7);g.fillStyle='#b5a17b';g.fillRect(9,12,11,3);
-// hood/head
-g.fillStyle='#263335';g.fillRect(8,4,13,10);g.fillStyle='#b69b72';g.fillRect(10,7,9,5);g.fillStyle='#121d20';g.fillRect(10,8,9,2);g.fillStyle='#d0b17c';g.fillRect(12,5,5,2);
-// rifle
-g.fillStyle='#28251e';g.fillRect(19,16,8,2);g.fillRect(23,14,2,5);g.fillStyle='#9a8765';g.fillRect(18,15,3,4);g.fillStyle='#68766b';g.fillRect(7,18,3,5);
+function infantrySprite(house,step){
+ return sprite(40,48,g=>{
+ const red=house==='harkonnen',cloth=red?'#713126':'#465b58',light=red?'#b65b3d':'#899487',dark=red?'#351e1b':'#243333',skin=red?'#9c795c':'#b59a72';
+ // cast shadow and articulated boots
+ g.fillStyle='#241c16';g.fillRect(5,42,30,3);
+ g.fillStyle='#171d1c';g.fillRect(10+(step?2:0),34,7,9);g.fillRect(23-(step?2:0),34,7,9);
+ g.fillStyle=red?'#9b7657':'#a9a18a';g.fillRect(8+(step?2:0),40,10,4);g.fillRect(22-(step?2:0),40,10,4);
+ // backpack, hoses and torso
+ g.fillStyle=dark;g.fillRect(7,18,7,18);g.fillRect(27,18,7,17);
+ g.fillStyle=cloth;g.fillRect(11,18,19,19);g.fillRect(8,21,5,13);g.fillRect(28,21,5,13);
+ g.fillStyle=light;g.fillRect(13,20,5,12);g.fillRect(21,20,5,9);g.fillRect(15,34,11,3);
+ g.fillStyle='#c3a879';g.fillRect(13,17,17,3);g.fillRect(17,29,8,2);
+ // hooded head and face visor
+ g.fillStyle=dark;g.fillRect(11,5,19,14);g.fillRect(14,2,13,5);
+ g.fillStyle=skin;g.fillRect(15,9,12,7);g.fillStyle='#17201f';g.fillRect(15,11,12,3);
+ g.fillStyle=red?'#d1a16b':'#d8c49a';g.fillRect(18,6,6,2);
+ // shoulder armour and rifle
+ g.fillStyle=red?'#9a4b35':'#9da38d';g.fillRect(7,19,7,6);g.fillRect(27,19,7,6);
+ g.fillStyle='#252720';g.fillRect(29,23,9,3);g.fillRect(35,20,2,8);g.fillStyle='#a18a62';g.fillRect(28,22,4,5);
+ // insignia
+ g.fillStyle=red?'#d4a16c':'#d5c18d';g.fillRect(18,21,4,4);
+ });
+}
+sprites.infantryFrames=[infantrySprite('atreides',0),infantrySprite('atreides',1)];
+sprites.harkonnenFrames=[infantrySprite('harkonnen',0),infantrySprite('harkonnen',1)];
+sprites.infantry=sprites.infantryFrames[0];sprites.harkonnen=sprites.harkonnenFrames[0];
+sprites.tankFrames=[0,1].map(step=>sprite(58,42,g=>{
+ g.fillStyle='#211b15';g.fillRect(4,32,50,8);g.fillStyle='#514b3b';g.fillRect(7,30,44,8);
+ for(let x=10+(step?3:0);x<49;x+=9){g.fillStyle='#b09a6c';g.fillRect(x,33,4,3);}
+ g.fillStyle='#343b36';g.fillRect(10,17,39,17);g.fillStyle='#71806d';g.fillRect(14,14,31,17);
+ g.fillStyle='#9c9b78';g.fillRect(19,11,23,12);g.fillStyle='#3c473f';g.fillRect(23,7,15,10);
+ g.fillStyle='#252923';g.fillRect(31,5,24,4);g.fillRect(49,4,7,2);
+ g.fillStyle='#c2b78b';g.fillRect(19,16,19,3);g.fillStyle='#d0bd8b';g.fillRect(16,24,6,3);
+ g.fillStyle='#252d2a';g.fillRect(13,28,34,3);g.fillStyle='#a78a58';g.fillRect(18,29,6,2);g.fillRect(37,29,6,2);
+}));
+sprites.tank=sprites.tankFrames[0];
+sprites.harvester=sprite(76,48,g=>{
+ // broad tracked spice crawler with front cutter
+ g.fillStyle='#241b14';g.fillRect(4,39,68,6);g.fillStyle='#3c3930';g.fillRect(7,35,61,9);
+ for(let x=11;x<67;x+=9){g.fillStyle='#b18a4e';g.fillRect(x,38,5,3);}
+ g.fillStyle='#9b5c2d';g.fillRect(13,20,49,17);g.fillStyle='#c8873e';g.fillRect(17,16,40,12);
+ g.fillStyle='#e0ae5d';g.fillRect(22,13,28,7);g.fillStyle='#51412d';g.fillRect(26,8,20,10);
+ g.fillStyle='#b7a078';g.fillRect(29,9,14,6);g.fillStyle='#29302b';g.fillRect(30,11,12,3);
+ g.fillStyle='#57422b';g.fillRect(3,25,14,10);g.fillRect(59,23,13,12);
+ g.fillStyle='#d7a64c';g.fillRect(1,27,12,3);g.fillRect(64,25,10,3);
+ g.fillStyle='#e7bd72';g.fillRect(18,19,7,3);g.fillRect(50,19,7,3);
+ g.fillStyle='#4c3421';g.fillRect(20,31,35,3);
 });
-sprites.harkonnen=sprite(28,34,g=>{g.fillStyle='#241b17';g.fillRect(5,29,19,3);g.fillStyle='#262321';g.fillRect(9,22,5,8);g.fillRect(16,22,5,8);g.fillStyle='#8b7960';g.fillRect(8,27,7,3);g.fillRect(16,27,7,3);g.fillStyle='#5b2922';g.fillRect(8,13,13,11);g.fillRect(6,15,4,7);g.fillRect(19,15,4,7);g.fillStyle='#9a4935';g.fillRect(9,14,10,7);g.fillStyle='#34221d';g.fillRect(8,4,13,10);g.fillStyle='#9a7657';g.fillRect(10,7,9,5);g.fillStyle='#171616';g.fillRect(10,8,9,2);g.fillStyle='#b68a5a';g.fillRect(12,5,5,2);g.fillStyle='#25201b';g.fillRect(19,16,8,2);g.fillRect(23,14,2,5);});
-sprites.harvester=sprite(48,34,g=>{
-g.fillStyle='#2b2117';g.fillRect(4,27,41,5);g.fillStyle='#282b28';g.fillRect(5,25,40,5);g.fillStyle='#5e5340';g.fillRect(7,26,36,3);for(let x=9;x<43;x+=7){g.fillStyle='#9a7544';g.fillRect(x,26,3,2)}
-g.fillStyle='#b36b2d';g.fillRect(8,13,31,13);g.fillStyle='#d69a4c';g.fillRect(12,9,23,7);g.fillStyle='#5a4833';g.fillRect(17,5,13,8);g.fillStyle='#e1bc77';g.fillRect(19,6,9,4);g.fillStyle='#4a3927';g.fillRect(2,17,8,7);g.fillRect(38,16,8,8);g.fillStyle='#e3b44f';g.fillRect(1,18,5,3);g.fillRect(42,17,5,3);
+sprites.outpost=sprite(64,56,g=>{
+ g.fillStyle='#241b14';g.fillRect(4,48,56,5);g.fillStyle='#5b4c38';g.fillRect(8,29,48,20);
+ g.fillStyle='#8c7957';g.fillRect(12,24,40,13);g.fillStyle='#c0a77a';g.fillRect(16,19,32,9);
+ g.fillStyle='#4a4030';g.fillRect(20,12,24,10);g.fillStyle='#b49b6b';g.fillRect(24,8,16,8);
+ g.fillStyle='#d1b781';g.fillRect(27,5,10,5);
+ g.fillStyle='#282d29';g.fillRect(27,31,10,18);g.fillStyle='#c5aa73';g.fillRect(29,34,6,12);
+ g.fillStyle='#a48d63';g.fillRect(5,34,7,8);g.fillRect(52,34,7,8);
+ g.fillStyle='#34372f';g.fillRect(2,45,60,4);
+ // antenna and comms dish
+ g.fillStyle='#d0bd91';g.fillRect(46,12,2,18);g.fillRect(42,12,10,2);
+ g.fillStyle='#756044';g.fillRect(45,9,5,4);
 });
-sprites.outpost=sprite(42,38,g=>{
-g.fillStyle='#2b2118';g.fillRect(3,32,36,4);g.fillStyle='#75654b';g.fillRect(7,18,28,14);g.fillStyle='#b29a70';g.fillRect(10,13,22,8);g.fillStyle='#443a2d';g.fillRect(12,8,18,8);g.fillStyle='#c4a879';g.fillRect(15,5,12,6);g.fillStyle='#5c4b35';g.fillRect(17,20,8,12);g.fillStyle='#d3b97f';g.fillRect(5,23,4,5);g.fillRect(33,23,4,5);g.fillStyle='#81775d';g.fillRect(3,29,36,3);
-});
-sprites.wind=sprite(34,36,g=>{
-g.fillStyle='#30261b';g.fillRect(3,31,29,4);g.fillStyle='#777363';g.fillRect(8,15,18,17);g.fillStyle='#b2a07b';g.fillRect(11,9,12,8);g.fillStyle='#504c40';g.fillRect(13,5,8,7);g.fillStyle='#d3c49b';g.fillRect(16,1,2,13);g.fillRect(9,5,16,2);g.fillStyle='#4d5c57';g.fillRect(14,19,6,8);
-});
-sprites.tank=sprite(42,32,g=>{
-g.fillStyle='#2b2118';g.fillRect(3,25,36,6);g.fillStyle='#41443b';g.fillRect(5,23,32,5);g.fillStyle='#7b775f';g.fillRect(8,13,26,12);g.fillStyle='#9b946f';g.fillRect(12,10,18,9);g.fillStyle='#55513f';g.fillRect(17,6,9,8);g.fillStyle='#28251e';g.fillRect(21,2,17,3);g.fillStyle='#b5a77b';g.fillRect(13,15,15,3);
+sprites.wind=sprite(48,60,g=>{
+ g.fillStyle='#241b14';g.fillRect(7,52,34,5);g.fillStyle='#6c6653';g.fillRect(17,23,14,30);
+ g.fillStyle='#b6a37c';g.fillRect(19,17,10,12);g.fillStyle='#353c36';g.fillRect(20,29,8,19);
+ g.fillStyle='#d5c69c';g.fillRect(23,2,3,22);g.fillRect(12,11,25,3);g.fillRect(24,10,2,15);
+ g.fillStyle='#9d8a63';g.fillRect(20,19,9,5);g.fillStyle='#39483f';g.fillRect(21,34,6,11);
+ g.fillStyle='#c4ae7e';g.fillRect(14,50,20,3);
 });
 function dims(){let r=view.getBoundingClientRect();canvas.width=Math.max(320,Math.floor(r.width*devicePixelRatio));canvas.height=Math.max(240,Math.floor(r.height*devicePixelRatio));ctx.imageSmoothingEnabled=false;scale=Math.min(canvas.width/900,canvas.height/570);ox=canvas.width/2+panX;oy=canvas.height*.48+panY;}
 function iso(x,y){let z=scale*zoom;return {x:ox+(x-y)*TW*z/2,y:oy+(x+y)*TH*z/2};}
